@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Security Testbed Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-red: #ef4444;
+            --accent-purple: #a855f7;
+            --accent-orange: #f97316;
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --accent-blue: #3b82f6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .logo-badge {
+            background-color: var(--border-color);
+            color: var(--text-main);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        nav {
+            display: flex;
+            gap: 16px;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--text-main);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        nav a.active {
+            border: 1px solid var(--border-color);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 24px;
+            width: 100%;
+            flex: 1;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .hero h1 {
+            font-size: 2.6rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            background: linear-gradient(to right, #f8fafc, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            max-width: 750px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Stats banner */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px 20px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+            border-color: #475569;
+        }
+
+        .card-header {
+            margin-bottom: 14px;
+        }
+
+        .card-tag {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 4px 10px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .card-tag.cat-1 { background-color: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+        .card-tag.cat-2 { background-color: rgba(168, 85, 247, 0.15); color: var(--accent-purple); }
+        .card-tag.cat-3 { background-color: rgba(249, 115, 22, 0.15); color: var(--accent-orange); }
+        .card-tag.cat-4 { background-color: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); }
+        .card-tag.cat-5 { background-color: rgba(16, 185, 129, 0.15); color: var(--accent-green); }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .card-desc {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .vuln-tags-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 24px;
+        }
+
+        .mini-tag {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: #cbd5e1;
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-red { background-color: var(--accent-red); color: white; }
+        .btn-red:hover { background-color: #dc2626; }
+
+        .btn-purple { background-color: var(--accent-purple); color: white; }
+        .btn-purple:hover { background-color: #9333ea; }
+
+        .btn-orange { background-color: var(--accent-orange); color: white; }
+        .btn-orange:hover { background-color: #ea580c; }
+
+        .btn-cyan { background-color: var(--accent-cyan); color: white; }
+        .btn-cyan:hover { background-color: #0891b2; }
+
+        .btn-green { background-color: var(--accent-green); color: white; }
+        .btn-green:hover { background-color: #059669; }
+
+        .btn-blue { background-color: var(--accent-blue); color: white; }
+        .btn-blue:hover { background-color: #2563eb; }
+
+        footer {
+            text-align: center;
+            padding: 24px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="index.html" class="logo">
+            <span>Web Security Lab</span>
+            <span class="logo-badge">Portal</span>
+        </a>
+        <nav>
+            <a href="index.html" class="active">Dashboard</a>
+            <a href="html-injection.html">Box 1 & 2: HTML Lab</a>
+            <a href="sql-injection.html">Box 3 & 4: SQL Lab</a>
+            <a href="vulnerabilities.html">Vulnerability Encyclopedia</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="hero">
+            <h1>Web Application Vulnerability Laboratory</h1>
+            <p>Comprehensive security testing platform covering 5 vulnerability classes and 50 attack vector definitions, code implementations, and secure remediations.</p>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-number" style="color: var(--accent-red);">5</div>
+                <div class="stat-label">Vulnerability Categories</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" style="color: var(--accent-purple);">50</div>
+                <div class="stat-label">Total Attack Vectors</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" style="color: var(--accent-cyan);">2</div>
+                <div class="stat-label">Interactive Testbeds</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" style="color: var(--accent-green);">100%</div>
+                <div class="stat-label">Remediation Coverage</div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Security Vulnerability Categories</h2>
+
+        <div class="grid">
+            <!-- CATEGORY 1 -->
+            <div class="card">
+                <div>
+                    <div class="card-header">
+                        <span class="card-tag cat-1">Category 1</span>
+                        <h2 class="card-title">Injection & Execution</h2>
+                    </div>
+                    <p class="card-desc">Attacker-supplied data tricks the interpreter into executing unintended commands or accessing unauthorized backend data.</p>
+                    <div class="vuln-tags-list">
+                        <span class="mini-tag">SQLi</span>
+                        <span class="mini-tag">XSS</span>
+                        <span class="mini-tag">RCE</span>
+                        <span class="mini-tag">Command Injection</span>
+                        <span class="mini-tag">SSTI</span>
+                        <span class="mini-tag">XXE</span>
+                        <span class="mini-tag">LDAP</span>
+                        <span class="mini-tag">XPath</span>
+                        <span class="mini-tag">SSI</span>
+                        <span class="mini-tag">HTML Injection</span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="html-injection.html" class="btn btn-red">Box 1 & 2: HTML Lab</a>
+                    <a href="sql-injection.html" class="btn btn-blue">Box 3 & 4: SQL Lab</a>
+                </div>
+            </div>
+
+            <!-- CATEGORY 2 -->
+            <div class="card">
+                <div>
+                    <div class="card-header">
+                        <span class="card-tag cat-2">Category 2</span>
+                        <h2 class="card-title">Broken Access Control & Auth</h2>
+                    </div>
+                    <p class="card-desc">Failures in enforcing who is allowed to do what, often allowing attackers to bypass authorization checks.</p>
+                    <div class="vuln-tags-list">
+                        <span class="mini-tag">IDOR</span>
+                        <span class="mini-tag">Privilege Escalation</span>
+                        <span class="mini-tag">BOLA</span>
+                        <span class="mini-tag">Session Hijacking</span>
+                        <span class="mini-tag">Session Fixation</span>
+                        <span class="mini-tag">Brute Force</span>
+                        <span class="mini-tag">Weak Hashing</span>
+                    </div>
+                </div>
+                <a href="vulnerabilities.html?cat=cat-2" class="btn btn-purple">Explore Category 2 &rarr;</a>
+            </div>
+
+            <!-- CATEGORY 3 -->
+            <div class="card">
+                <div>
+                    <div class="card-header">
+                        <span class="card-tag cat-3">Category 3</span>
+                        <h2 class="card-title">Data Exposure & Misconfig</h2>
+                    </div>
+                    <p class="card-desc">Poor management of cryptographic keys, unencrypted data storage, and weak default server configurations.</p>
+                    <div class="vuln-tags-list">
+                        <span class="mini-tag">Unencrypted Storage</span>
+                        <span class="mini-tag">Weak Ciphers</span>
+                        <span class="mini-tag">Missing Headers</span>
+                        <span class="mini-tag">CORS Misconfig</span>
+                        <span class="mini-tag">Default Passwords</span>
+                        <span class="mini-tag">Directory Indexing</span>
+                    </div>
+                </div>
+                <a href="vulnerabilities.html?cat=cat-3" class="btn btn-orange">Explore Category 3 &rarr;</a>
+            </div>
+
+            <!-- CATEGORY 4 -->
+            <div class="card">
+                <div>
+                    <div class="card-header">
+                        <span class="card-tag cat-4">Category 4</span>
+                        <h2 class="card-title">API & Communication</h2>
+                    </div>
+                    <p class="card-desc">Flaws arising from improperly secured web services, unauthenticated endpoints, and transport protocol flaws.</p>
+                    <div class="vuln-tags-list">
+                        <span class="mini-tag">Unprotected APIs</span>
+                        <span class="mini-tag">API Key Leak</span>
+                        <span class="mini-tag">Deserialization</span>
+                        <span class="mini-tag">SSRF</span>
+                        <span class="mini-tag">MitM</span>
+                        <span class="mini-tag">TLS Flaws</span>
+                        <span class="mini-tag">Rate Limiting</span>
+                    </div>
+                </div>
+                <a href="vulnerabilities.html?cat=cat-4" class="btn btn-cyan">Explore Category 4 &rarr;</a>
+            </div>
+
+            <!-- CATEGORY 5 -->
+            <div class="card">
+                <div>
+                    <div class="card-header">
+                        <span class="card-tag cat-5">Category 5</span>
+                        <h2 class="card-title">Client-Side, DoS & Logic</h2>
+                    </div>
+                    <p class="card-desc">Manipulating client-side DOM behavior, exhausting server resources, or exploiting workflow logic errors.</p>
+                    <div class="vuln-tags-list">
+                        <span class="mini-tag">DOM XSS</span>
+                        <span class="mini-tag">CSRF</span>
+                        <span class="mini-tag">DDoS</span>
+                        <span class="mini-tag">Clickjacking</span>
+                        <span class="mini-tag">Business Logic</span>
+                        <span class="mini-tag">File Upload</span>
+                        <span class="mini-tag">LFI/RFI</span>
+                    </div>
+                </div>
+                <a href="vulnerabilities.html?cat=cat-5" class="btn btn-green">Explore Category 5 &rarr;</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        Web Security Laboratory Platform &bull; Educational Testbed Environment
+    </footer>
+
+</body>
+</html>

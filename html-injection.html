@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Injection Laboratory</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-red: #ef4444;
+            --accent-red-hover: #dc2626;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --code-bg: #090d16;
+            --success-color: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .logo-badge {
+            background-color: var(--accent-red);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        nav {
+            display: flex;
+            gap: 16px;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--text-main);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        nav a.active {
+            border: 1px solid var(--border-color);
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 24px;
+            width: 100%;
+            flex: 1;
+        }
+
+        .lab-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        .lab-header {
+            margin-bottom: 24px;
+        }
+
+        .lab-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .lab-description {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .box-group {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .box-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .box-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge-info {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: var(--accent-red);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-output {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: var(--success-color);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        textarea, input[type="text"] {
+            width: 100%;
+            background-color: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px 16px;
+            color: var(--text-main);
+            font-family: 'Fira Code', monospace;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s ease;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        textarea:focus, input[type="text"]:focus {
+            border-color: var(--accent-red);
+        }
+
+        button {
+            background-color: var(--accent-red);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            align-self: flex-start;
+        }
+
+        button:hover {
+            background-color: var(--accent-red-hover);
+            transform: translateY(-1px);
+        }
+
+        .result-box {
+            background-color: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-red);
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 90px;
+            color: var(--text-main);
+            word-break: break-word;
+        }
+
+        footer {
+            text-align: center;
+            padding: 24px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="index.html" class="logo">
+            <span>Web Security Lab</span>
+            <span class="logo-badge">HTML Module</span>
+        </a>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="html-injection.html" class="active">Box 1 & 2: HTML Lab</a>
+            <a href="sql-injection.html">Box 3 & 4: SQL Lab</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="lab-card">
+            <div class="lab-header">
+                <h1 class="lab-title">HTML Injection Laboratory</h1>
+                <p class="lab-description">
+                    Enter raw markup into the input box below. The script directly modifies the <code>innerHTML</code> property of the display area to reflect how unescaped HTML renders within the browser context.
+                </p>
+            </div>
+
+            <div class="box-group">
+                <!-- BOX 1: HTML INPUT -->
+                <div class="box-container">
+                    <div class="box-label">
+                        <span>Box 1: HTML Input Payload</span>
+                        <span class="badge-info">User Input</span>
+                    </div>
+                    <textarea id="manualInput" placeholder="Enter HTML payload here (e.g. <h2>Hello World</h2>)..."></textarea>
+                    <button onclick="processInput()">Submit HTML Payload</button>
+                </div>
+
+                <!-- BOX 2: HTML RENDERED OUTPUT -->
+                <div class="box-container">
+                    <div class="box-label">
+                        <span>Box 2: HTML Rendered Output Area</span>
+                        <span class="badge-output">DOM Execution View</span>
+                    </div>
+                    <div class="result-box">
+                        <span id="displayArea">Your execution results will show up here.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        Web Security Laboratory Platform &bull; Educational Testbed Environment
+    </footer>
+
+    <script>
+        function processInput() {
+            // 1. Capture the raw string exactly as the user typed it
+            const rawPayload = document.getElementById('manualInput').value;
+            // 2. Modify innerHTML directly without filtering out HTML tags
+            document.getElementById('displayArea').innerHTML = rawPayload;
+        }
+    </script>
+</body>
+</html>

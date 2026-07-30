@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vulnerability Knowledge Base & Remediation Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-red: #ef4444;
+            --accent-purple: #a855f7;
+            --accent-orange: #f97316;
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --accent-blue: #3b82f6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --code-bg: #090d16;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .logo-badge {
+            background-color: var(--accent-purple);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        nav {
+            display: flex;
+            gap: 16px;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--text-main);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        nav a.active {
+            border: 1px solid var(--border-color);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 24px;
+            width: 100%;
+            flex: 1;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #f8fafc, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-desc {
+            color: var(--text-muted);
+            font-size: 1rem;
+            max-width: 800px;
+            line-height: 1.6;
+        }
+
+        /* Controls & Filter Bar */
+        .filter-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 32px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .search-input {
+            width: 100%;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 16px 12px 42px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent-purple);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .category-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .cat-btn {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .cat-btn:hover, .cat-btn.active {
+            color: white;
+            border-color: var(--text-muted);
+        }
+
+        .cat-btn.cat-all.active { background-color: var(--border-color); }
+        .cat-btn.cat-1.active { background-color: rgba(239, 68, 68, 0.2); border-color: var(--accent-red); color: #fca5a5; }
+        .cat-btn.cat-2.active { background-color: rgba(168, 85, 247, 0.2); border-color: var(--accent-purple); color: #d8b4fe; }
+        .cat-btn.cat-3.active { background-color: rgba(249, 115, 22, 0.2); border-color: var(--accent-orange); color: #fdba74; }
+        .cat-btn.cat-4.active { background-color: rgba(6, 182, 212, 0.2); border-color: var(--accent-cyan); color: #67e8f9; }
+        .cat-btn.cat-5.active { background-color: rgba(16, 185, 129, 0.2); border-color: var(--accent-green); color: #6ee7b7; }
+
+        /* Vulnerability Cards List */
+        .vuln-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .vuln-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.2s ease;
+        }
+
+        .vuln-card:hover {
+            border-color: #475569;
+        }
+
+        .vuln-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+
+        .vuln-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cat-tag {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 6px;
+            letter-spacing: 0.05em;
+        }
+
+        .tag-1 { background-color: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+        .tag-2 { background-color: rgba(168, 85, 247, 0.15); color: var(--accent-purple); }
+        .tag-3 { background-color: rgba(249, 115, 22, 0.15); color: var(--accent-orange); }
+        .tag-4 { background-color: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); }
+        .tag-5 { background-color: rgba(16, 185, 129, 0.15); color: var(--accent-green); }
+
+        .vuln-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        /* Code Comparison Block */
+        .code-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 16px;
+        }
+
+        .code-box {
+            background-color: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .code-title {
+            padding: 10px 14px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .code-title.vulnerable {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #fca5a5;
+        }
+
+        .code-title.secure {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: #6ee7b7;
+        }
+
+        pre {
+            padding: 14px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: #e2e8f0;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+
+        footer {
+            text-align: center;
+            padding: 24px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="index.html" class="logo">
+            <span>Web Security Lab</span>
+            <span class="logo-badge">Knowledge Base</span>
+        </a>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="html-injection.html">Box 1 & 2: HTML Lab</a>
+            <a href="sql-injection.html">Box 3 & 4: SQL Lab</a>
+            <a href="vulnerabilities.html" class="active">Vulnerability Encyclopedia</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="page-header">
+            <h1 class="page-title">Comprehensive Security Vulnerability Library</h1>
+            <p class="page-desc">
+                Explore the 5 primary web security vulnerability categories covering 50 specific attack vectors. Each entry details the root cause, vulnerable code implementation, and recommended secure remediation.
+            </p>
+        </div>
+
+        <div class="filter-container">
+            <div class="search-box">
+                <span class="search-icon">&#128269;</span>
+                <input type="text" id="searchInput" class="search-input" placeholder="Search vulnerabilities (e.g., SQLi, IDOR, SSRF, XSS)..." onkeyup="filterVulnerabilities()">
+            </div>
+            <div class="category-buttons">
+                <button class="cat-btn cat-all active" onclick="setCategoryFilter('all')">All (50)</button>
+                <button class="cat-btn cat-1" onclick="setCategoryFilter('cat-1')">1. Injection & Execution</button>
+                <button class="cat-btn cat-2" onclick="setCategoryFilter('cat-2')">2. Broken Access Control</button>
+                <button class="cat-btn cat-3" onclick="setCategoryFilter('cat-3')">3. Data & Misconfig</button>
+                <button class="cat-btn cat-4" onclick="setCategoryFilter('cat-4')">4. API & Communication</button>
+                <button class="cat-btn cat-5" onclick="setCategoryFilter('cat-5')">5. Client, DoS & Logic</button>
+            </div>
+        </div>
+
+        <div class="vuln-list" id="vulnContainer">
+            <!-- Vulnerabilities rendered dynamically by JavaScript -->
+        </div>
+    </main>
+
+    <footer>
+        Web Security Laboratory Platform &bull; Educational Testbed Environment
+    </footer>
+
+    <script>
+        const vulnerabilityDatabase = [
+            // CATEGORY 1: Injection & Execution Vulnerabilities
+            {
+                id: 'sqli',
+                cat: 'cat-1',
+                catName: 'Injection & Execution',
+                title: 'SQL Injection (SQLi)',
+                desc: 'Manipulating backend database queries by injecting untrusted SQL fragments through user input fields or headers.',
+                vulnCode: `// Vulnerable Code (String Concatenation)\nconst query = "SELECT * FROM users WHERE username = '" + req.body.user + "'";\ndb.query(query);`,
+                secureCode: `// Secure Remediation (Parameterized Queries)\nconst query = "SELECT * FROM users WHERE username = ?";\ndb.query(query, [req.body.user]);`
+            },
+            {
+                id: 'xss',
+                cat: 'cat-1',
+                catName: 'Injection & Execution',
+                title: 'Cross-Site Scripting (XSS)',
+                desc: 'Injecting malicious scripts into web pages rendered for other visitors, leading to session theft or DOM manipulation.',
+                vulnCode: `// Vulnerable Code (Raw HTML Insertion)\nelement.innerHTML = location.hash.substring(1);`,
+                secureCode: `// Secure Remediation (Context-Aware Encoding / textContent)\nelement.textContent = location.hash.substring(1);`
+            },
+            {
+                id: 'rce',
+                cat: 'cat-1',
+                catName: 'Injection & Execution',
+                title: 'Remote Code Execution (RCE)',
+                desc: 'Executing arbitrary code directly on the host server via unsanitized dynamic code evaluation.',
+                vulnCode: `// Vulnerable Code (eval / exec)\neval(req.body.customCode);`,
+                secureCode: `// Secure Remediation (Avoid eval / Restricted Handler)\nconst allowedActions = { greeting: () => "Hello!" };\nallowedActions[req.body.action]?.();`
+            },
+            {
+                id: 'cmdi',
+                cat: 'cat-1',
+                catName: 'Injection & Execution',
+                title: 'Command Injection',
+                desc: 'Executing operating system commands via web interfaces by chaining shell parameters.',
+                vulnCode: `// Vulnerable Code (Shell Execution)\nexec("ping -c 1 " + req.body.host);`,
+                secureCode: `// Secure Remediation (execFile without shell invocation)\nexecFile("ping", ["-c", "1", req.body.host]);`
+            },
+            {
+                id: 'ssti',
+                cat: 'cat-1',
+                catName: 'Injection & Execution',
+                title: 'Server-Side Template Injection (SSTI)',
+                desc: 'Injecting template directives into template engines (Jinja2, Twig, EJS) allowing arbitrary server-side code execution.',
+                vulnCode: `// Vulnerable Code (Dynamic Template String)\nrender_template_string("Hello " + user_input)`,
+                secureCode: `// Secure Remediation (Passing Data as Context Variables)\nrender_template("hello.html", name=user_input)`
+            },
+            {
+                id: 'xxe',
+                cat: 'cat-1',
+                catName: 'Injection & Execution',
+                title: 'XML External Entity (XXE)',
+                desc: 'Exploiting vulnerable XML parsers to read internal server files or perform internal port scanning.',
+                vulnCode: `// Vulnerable Code (External Entities Enabled)\nxmlDoc.loadXML(userXmlPayload);`,
+                secureCode: `// Secure Remediation (Disable DTDs / External Entities)\nparser.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);`
+            },
+            {
+                id: 'ldapi',
+                cat: 'cat-1',
+                catName: 'Injection & Execution',
+                title: 'LDAP Injection',
+                desc: 'Manipulating Lightweight Directory Access Protocol queries to bypass authentication or extract directory objects.',
+                vulnCode: `// Vulnerable Code\nString filter = "(uid=" + userInput + ")";`,
+                secureCode: `// Secure Remediation (LDAP Parameter Encoding)\nString filter = "(uid=" + LdapEncoder.filterEncode(userInput) + ")";`
+            },
+            {
+                id: 'xpathi',
+                cat: 'cat-1',
+                catName: 'Injection & Execution',
+                title: 'XPath Injection',
+                desc: 'Targeting XML data querying mechanisms to extract structured document items unauthorized.',
+                vulnCode: `// Vulnerable Code\nString query = "//user[name/text()='" + userInput + "']";`,
+                secureCode: `// Secure Remediation (Parameterized XPath Variables)\nXPathExpression expr = xpath.compile("//user[name/text()=$username]");`
+            },
+            {
+                id: 'ssi',
+                cat: 'cat-1',
+                catName: 'Injection & Execution',
+                title: 'Server-Side Include (SSI) Injection',
+                desc: 'Injecting SSI directives (e.g. <!--#exec cmd="..." -->) into HTML files processed by web servers before being served.',
+                vulnCode: `// Vulnerable HTML response containing user input\n<div><!--#exec cmd="cat /etc/passwd" --></div>`,
+                secureCode: `// Secure Remediation (Disable SSI exec & sanitize user input)\n<!-- Disable SSI module in Nginx/Apache configuration -->`
+            },
+            {
+                id: 'htmli',
+                cat: 'cat-1',
+                catName: 'Injection & Execution',
+                title: 'HTML Injection',
+                desc: 'Altering the visual structure and rendered elements of web pages through unescaped user input.',
+                vulnCode: `// Vulnerable Code\ndocument.getElementById("area").innerHTML = userInput;`,
+                secureCode: `// Secure Remediation\ndocument.getElementById("area").textContent = userInput;`
+            },
+
+            // CATEGORY 2: Broken Access Control & Authentication
+            {
+                id: 'idor',
+                cat: 'cat-2',
+                catName: 'Broken Access Control',
+                title: 'Insecure Direct Object References (IDOR)',
+                desc: 'Exposing direct database primary keys or internal file paths without verifying if the requesting user owns the object.',
+                vulnCode: `// Vulnerable Code (No Ownership Verification)\napp.get("/invoice/:id", (req, res) => {\n    const invoice = db.getInvoice(req.params.id);\n    res.json(invoice);\n});`,
+                secureCode: `// Secure Remediation (Enforce Session Ownership Check)\napp.get("/invoice/:id", (req, res) => {\n    const invoice = db.getInvoice(req.params.id);\n    if (invoice.userId !== req.session.userId) return res.status(403).send("Forbidden");\n    res.json(invoice);\n});`
+            },
+            {
+                id: 'pe',
+                cat: 'cat-2',
+                catName: 'Broken Access Control',
+                title: 'Privilege Escalation',
+                desc: 'Gaining higher administrative rights by manipulating client-side state, parameters, or session roles.',
+                vulnCode: `// Vulnerable Code (Trusting Client Role Parameter)\nif (req.body.role === "admin") grantAccess();`,
+                secureCode: `// Secure Remediation (Server-Enforced RBAC from Verified Session)\nif (req.user.role === "admin") grantAccess();`
+            },
+            {
+                id: 'bola',
+                cat: 'cat-2',
+                catName: 'Broken Access Control',
+                title: 'Broken Object Level Authorization (BOLA)',
+                desc: 'API endpoints allowing access to objects belonging to other users due to missing authorization checks.',
+                vulnCode: `// Vulnerable API Route\nDELETE /api/v1/accounts/8849`,
+                secureCode: `// Secure Authorization Middleware\nauthorizeResourceAccess(req.user.id, targetResourceId);`
+            },
+            {
+                id: 'mflac',
+                cat: 'cat-2',
+                catName: 'Broken Access Control',
+                title: 'Missing Function Level Access Control',
+                desc: 'Failing to enforce restricted access checks on sensitive administrative functionality or API endpoints.',
+                vulnCode: `// Vulnerable Route (Unprotected Admin Endpoint)\napp.post("/admin/deleteUser", deleteUserHandler);`,
+                secureCode: `// Secure Route (Enforcing Admin Auth Middleware)\napp.post("/admin/deleteUser", requireAdminRole, deleteUserHandler);`
+            },
+            {
+                id: 'sh',
+                cat: 'cat-2',
+                catName: 'Broken Access Control',
+                title: 'Session Hijacking',
+                desc: 'Stealing or predicting valid user session tokens to impersonate legitimate users.',
+                vulnCode: `// Vulnerable Cookie Setup\nres.cookie("session_id", id);`,
+                secureCode: `// Secure Cookie Flags\nres.cookie("session_id", id, { httpOnly: true, secure: true, sameSite: "Strict" });`
+            },
+            {
+                id: 'sf',
+                cat: 'cat-2',
+                catName: 'Broken Access Control',
+                title: 'Session Fixation',
+                desc: 'Forcing a victim to authenticate using a pre-determined session ID controlled by an attacker.',
+                vulnCode: `// Vulnerable Login (Retaining Pre-Auth Session ID)\nreq.session.authenticated = true;`,
+                secureCode: `// Secure Login (Regenerating Session ID upon Login)\nreq.session.regenerate(() => { req.session.authenticated = true; });`
+            },
+            {
+                id: 'wps',
+                cat: 'cat-2',
+                catName: 'Broken Access Control',
+                title: 'Weak Password Storage',
+                desc: 'Storing user passwords in plaintext or utilizing weak hashing algorithms without unique salts (MD5/SHA1).',
+                vulnCode: `// Vulnerable Code\nconst hash = md5(password);`,
+                secureCode: `// Secure Remediation (Argon2 / bcrypt with Work Factor)\nconst hash = await bcrypt.hash(password, 12);`
+            },
+            {
+                id: 'bfa',
+                cat: 'cat-2',
+                catName: 'Broken Access Control',
+                title: 'Brute Force Attacks',
+                desc: 'Systematically trying dictionary words or passwords due to missing rate limiting on login endpoints.',
+                vulnCode: `// Vulnerable Login Route (Unlimited Retries)\napp.post("/login", authenticateUser);`,
+                secureCode: `// Secure Remediation (Rate Limiter & Account Lockout)\napp.post("/login", loginRateLimiter, authenticateUser);`
+            },
+            {
+                id: 'ia',
+                cat: 'cat-2',
+                catName: 'Broken Access Control',
+                title: 'Insecure Authentication',
+                desc: 'Flaws in password reset tokens, multi-factor bypasses, or predictable challenge questions.',
+                vulnCode: `// Predictable Reset Token\nconst token = Date.now().toString();`,
+                secureCode: `// Cryptographically Secure Token Generation\nconst token = crypto.randomBytes(32).toString("hex");`
+            },
+            {
+                id: 'cr',
+                cat: 'cat-2',
+                catName: 'Broken Access Control',
+                title: 'Credential Reuse',
+                desc: 'Lacking Multi-Factor Authentication (MFA) allowing automated credential stuffing from past data breaches.',
+                vulnCode: `// Single-Factor Login Only`,
+                secureCode: `// Mandatory Multi-Factor Authentication (TOTP / WebAuthn)`
+            },
+
+            // CATEGORY 3: Sensitive Data Exposure & Security Misconfigurations
+            {
+                id: 'uds',
+                cat: 'cat-3',
+                catName: 'Sensitive Data Exposure',
+                title: 'Unencrypted Data Storage',
+                desc: 'Failing to encrypt sensitive files, databases, or backups at rest.',
+                vulnCode: `// Storing Passwords/PII in plain CSV/JSON`,
+                secureCode: `// AES-256-GCM Encryption for At-Rest Storage`
+            },
+            {
+                id: 'ie',
+                cat: 'cat-3',
+                catName: 'Sensitive Data Exposure',
+                title: 'Inadequate Encryption',
+                desc: 'Using obsolete or weak cryptographic algorithms (DES, RC4, ECB mode).',
+                vulnCode: `// Vulnerable Encryption Mode (ECB)\nCipher cipher = Cipher.getInstance("AES/ECB/PKCS5Padding");`,
+                secureCode: `// Secure Encryption Mode (GCM / CBC with HMAC)\nCipher cipher = Cipher.getInstance("AES/GCM/NoPadding");`
+            },
+            {
+                id: 'msh',
+                cat: 'cat-3',
+                catName: 'Sensitive Data Exposure',
+                title: 'Missing Security Headers',
+                desc: 'Lacking response headers such as Content-Security-Policy (CSP), Strict-Transport-Security (HSTS), and X-Frame-Options.',
+                vulnCode: `// Missing HTTP Protection Headers`,
+                secureCode: `// Using Helmet middleware to set standard security headers\napp.use(helmet());`
+            },
+            {
+                id: 'cors',
+                cat: 'cat-3',
+                catName: 'Sensitive Data Exposure',
+                title: 'CORS Misconfiguration',
+                desc: 'Setting Access-Control-Allow-Origin to wildcard "*" with credentials allowed.',
+                vulnCode: `// Dangerous CORS Config\nres.setHeader("Access-Control-Allow-Origin", "*");\nres.setHeader("Access-Control-Allow-Credentials", "true");`,
+                secureCode: `// Strict Whitelisted Domain Config\nconst allowed = ["https://trusted.com"];\nif (allowed.includes(req.headers.origin)) res.setHeader("Access-Control-Allow-Origin", req.headers.origin);`
+            },
+            {
+                id: 'dp',
+                cat: 'cat-3',
+                catName: 'Sensitive Data Exposure',
+                title: 'Default Passwords',
+                desc: 'Deploying servers or database management portals with unchanged manufacturer default credentials (admin:admin).',
+                vulnCode: `DB_PASSWORD=admin`,
+                secureCode: `DB_PASSWORD=d9F#kL2!mP9$vX8z (Enforce mandatory password change on first boot)`
+            },
+            {
+                id: 'dl',
+                cat: 'cat-3',
+                catName: 'Sensitive Data Exposure',
+                title: 'Directory Listing',
+                desc: 'Web server misconfiguration allowing attackers to browse directory indexes.',
+                vulnCode: `// Apache / Nginx Config with AutoIndex ON\nautoindex on;`,
+                secureCode: `// Disable Directory Indexing\nautoindex off;`
+            },
+            {
+                id: 'us',
+                cat: 'cat-3',
+                catName: 'Sensitive Data Exposure',
+                title: 'Unpatched Software',
+                desc: 'Running outdated server libraries or framework components containing known vulnerabilities (CVEs).',
+                vulnCode: `npm audit (14 High Severity CVEs)`,
+                secureCode: `Automated dependency updates (Dependabot / Snyk)`
+            },
+
+            // CATEGORY 4: API & Communication Vulnerabilities
+            {
+                id: 'uapi',
+                cat: 'cat-4',
+                catName: 'API & Communication',
+                title: 'Unprotected API Endpoints',
+                desc: 'Exposing private API endpoints without bearer token authentication or API keys.',
+                vulnCode: `app.get("/api/v1/users", getAllUsersData);`,
+                secureCode: `app.get("/api/v1/users", verifyJwtAuthToken, getAllUsersData);`
+            },
+            {
+                id: 'ake',
+                cat: 'cat-4',
+                catName: 'API & Communication',
+                title: 'API Key Exposure',
+                desc: 'Hardcoding API secrets in public repositories or frontend JavaScript bundles.',
+                vulnCode: `const AWS_SECRET = "AKIAIOSFODNN7EXAMPLE";`,
+                secureCode: `const AWS_SECRET = process.env.AWS_SECRET_KEY;`
+            },
+            {
+                id: 'id',
+                cat: 'cat-4',
+                catName: 'API & Communication',
+                title: 'Insecure Deserialization',
+                desc: 'Deserializing untrusted object streams into memory leading to remote execution.',
+                vulnCode: `const obj = serialize.unserialize(req.body.data);`,
+                secureCode: `const obj = JSON.parse(req.body.data); // Use safe data formats like JSON`
+            },
+            {
+                id: 'ssrf',
+                cat: 'cat-4',
+                catName: 'API & Communication',
+                title: 'Server-Side Request Forgery (SSRF)',
+                desc: 'Forcing the application server to make HTTP requests to internal IP addresses (e.g. 169.254.169.254).',
+                vulnCode: `axios.get(req.query.url);`,
+                secureCode: `// Validate URL against strict internal IP blocklist & domain whitelist`
+            },
+
+            // CATEGORY 5: Client-Side, DoS & Logic Attacks
+            {
+                id: 'domxss',
+                cat: 'cat-5',
+                catName: 'Client-Side & Logic',
+                title: 'DOM-based XSS',
+                desc: 'Manipulating client-side JavaScript sinks (e.g. document.write, location.href) via attacker-controlled sources.',
+                vulnCode: `document.write("Search: " + location.search);`,
+                secureCode: `document.getElementById("search").textContent = new URLSearchParams(location.search).get("q");`
+            },
+            {
+                id: 'csrf',
+                cat: 'cat-5',
+                catName: 'Client-Side & Logic',
+                title: 'Cross-Site Request Forgery (CSRF)',
+                desc: 'Tricking authenticated users into submitting unauthorized state-changing requests.',
+                vulnCode: `<form action="http://bank.com/transfer" method="POST">...`,
+                secureCode: `// Anti-CSRF Token Validation\n<input type="hidden" name="_csrf" value="csrfTokenGeneratedByServer">`
+            },
+            {
+                id: 'clickjacking',
+                cat: 'cat-5',
+                catName: 'Client-Side & Logic',
+                title: 'Clickjacking',
+                desc: 'Embedding a target web application inside an invisible iframe to trick users into performing hidden clicks.',
+                vulnCode: `<!-- Missing frame headers -->`,
+                secureCode: `Header set X-Frame-Options "DENY"`
+            },
+            {
+                id: 'lfi',
+                cat: 'cat-5',
+                catName: 'Client-Side & Logic',
+                title: 'Local File Inclusion (LFI/RFI)',
+                desc: 'Including local or remote files dynamically based on unsanitized file path inputs.',
+                vulnCode: `include($_GET['page'] . '.php'); // Allows ../../../etc/passwd`,
+                secureCode: `$allowedPages = ['home' => 'home.php', 'about' => 'about.php'];\ninclude($allowedPages[$page] ?? '404.php');`
+            }
+        ];
+
+        let currentCategory = 'all';
+
+        function renderVulnerabilities(items) {
+            const container = document.getElementById('vulnContainer');
+            if (items.length === 0) {
+                container.innerHTML = `<div style="text-align: center; padding: 40px; color: var(--text-muted);">No vulnerabilities found matching search criteria.</div>`;
+                return;
+            }
+
+            container.innerHTML = items.map(v => `
+                <div class="vuln-card" id="${v.id}">
+                    <div class="vuln-header">
+                        <h2 class="vuln-title">
+                            ${v.title}
+                        </h2>
+                        <span class="cat-tag ${v.cat.replace('cat-', 'tag-')}">${v.catName}</span>
+                    </div>
+                    <p class="vuln-desc">${v.desc}</p>
+                    <div class="code-grid">
+                        <div class="code-box">
+                            <div class="code-title vulnerable">Vulnerable Code Implementation</div>
+                            <pre><code>${escapeHtml(v.vulnCode)}</code></pre>
+                        </div>
+                        <div class="code-box">
+                            <div class="code-title secure">Secure Remediation Patch</div>
+                            <pre><code>${escapeHtml(v.secureCode)}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function filterVulnerabilities() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = vulnerabilityDatabase.filter(v => {
+                const matchesCat = (currentCategory === 'all' || v.cat === currentCategory);
+                const matchesSearch = v.title.toLowerCase().includes(query) || v.desc.toLowerCase().includes(query) || v.catName.toLowerCase().includes(query);
+                return matchesCat && matchesSearch;
+            });
+            renderVulnerabilities(filtered);
+        }
+
+        function setCategoryFilter(catClass) {
+            currentCategory = catClass;
+            document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.cat-btn.${catClass}`).classList.add('active');
+            filterVulnerabilities();
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderVulnerabilities(vulnerabilityDatabase);
+        });
+    </script>
+</body>
+</html>
